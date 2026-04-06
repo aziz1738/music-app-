@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music App Pro</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  background: #121212;
+  color: white;
+}
+
+/* NAVBAR */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 15px 20px;
+  background: #1db954;
+}
+
+.logo {
+  font-weight: bold;
+}
+
+.nav-links span {
+  margin: 0 10px;
+  cursor: pointer;
+}
+
+/* SEARCH */
+.search {
+  padding: 10px;
+  text-align: center;
+}
+
+.search input {
+  width: 80%;
+  padding: 10px;
+  border-radius: 5px;
+  border: none;
+}
+
+/* APP */
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* PLAYER */
+.player {
+  width: 300px;
+  background: #1e1e1e;
+  border-radius: 15px;
+  padding: 15px;
+  text-align: center;
+}
+
+.player img {
+  width: 100%;
+  border-radius: 10px;
+}
+
+.controls button {
+  margin: 10px;
+  padding: 10px;
+  border: none;
+  border-radius: 50%;
+  background: #1db954;
+  color: white;
+  cursor: pointer;
+}
+
+/* PROGRESS */
+input[type="range"] {
+  width: 100%;
+}
+
+/* PLAYLIST */
+.playlist {
+  width: 90%;
+  margin-top: 20px;
+}
+
+.song {
+  padding: 10px;
+  border-bottom: 1px solid #333;
+  cursor: pointer;
+}
+
+.song:hover {
+  background: #1db954;
+}
+
+.active {
+  background: #1db954;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="logo">🎧 MyMusic</div>
+  <div class="nav-links">
+    <span onclick="filterSongs('all')">All</span>
+    <span onclick="filterSongs('chill')">Chill</span>
+    <span onclick="filterSongs('edm')">EDM</span>
+    <span onclick="filterSongs('piano')">Piano</span>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div class="search">
+  <input type="text" id="search" placeholder="Search music..." oninput="searchSongs()">
+</div>
+
+<div class="app">
+
+  <!-- PLAYER -->
+  <div class="player">
+    <img id="cover">
+    <h3 id="title"></h3>
+
+    <audio id="audio"></audio>
+
+    <input type="range" id="progress" value="0">
+
+    <div class="controls">
+      <button onclick="prev()">⏮</button>
+      <button onclick="playPause()">▶️</button>
+      <button onclick="next()">⏭</button>
+    </div>
+  </div>
+
+  <!-- PLAYLIST -->
+  <div class="playlist" id="playlist"></div>
+
+</div>
+
+<script>
+const songs = [
+  { title: "Chill Vibes", type: "chill", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", cover: "https://picsum.photos/300/200?1" },
+  { title: "Relax Mood", type: "chill", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3", cover: "https://picsum.photos/300/200?2" },
+  { title: "EDM Energy", type: "edm", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3", cover: "https://picsum.photos/300/200?3" },
+  { title: "Dance Beat", type: "edm", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3", cover: "https://picsum.photos/300/200?4" },
+  { title: "Soft Piano", type: "piano", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3", cover: "https://picsum.photos/300/200?5" },
+  { title: "Calm Piano", type: "piano", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3", cover: "https://picsum.photos/300/200?6" }
+];
+
+let filteredSongs = [...songs];
+let index = 0;
+
+const audio = document.getElementById("audio");
+const title = document.getElementById("title");
+const cover = document.getElementById("cover");
+const progress = document.getElementById("progress");
+const playlist = document.getElementById("playlist");
+
+function loadSong(i) {
+  const song = filteredSongs[i];
+  audio.src = song.src;
+  title.innerText = song.title;
+  cover.src = song.cover;
+
+  document.querySelectorAll(".song").forEach((el, idx) => {
+    el.classList.toggle("active", idx === i);
+  });
+}
+
+function playPause() {
+  audio.paused ? audio.play() : audio.pause();
+}
+
+function next() {
+  index = (index + 1) % filteredSongs.length;
+  loadSong(index);
+  audio.play();
+}
+
+function prev() {
+  index = (index - 1 + filteredSongs.length) % filteredSongs.length;
+  loadSong(index);
+  audio.play();
+}
+
+/* PROGRESS */
+audio.ontimeupdate = () => {
+  progress.value = (audio.currentTime / audio.duration) * 100 || 0;
+};
+
+progress.oninput = () => {
+  audio.currentTime = (progress.value / 100) * audio.duration;
+};
+
+/* DISPLAY SONGS */
+function displaySongs() {
+  playlist.innerHTML = "";
+
+  filteredSongs.forEach((song, i) => {
+    const div = document.createElement("div");
+    div.className = "song";
+    div.innerText = song.title;
+
+    div.onclick = () => {
+      index = i;
+      loadSong(i);
+      audio.play();
+    };
+
+    playlist.appendChild(div);
+  });
+}
+
+/* FILTER */
+function filterSongs(type) {
+  filteredSongs = type === "all" ? songs : songs.filter(s => s.type === type);
+  index = 0;
+  displaySongs();
+  loadSong(index);
+}
+
+/* SEARCH */
+function searchSongs() {
+  const value = document.getElementById("search").value.toLowerCase();
+
+  filteredSongs = songs.filter(s => s.title.toLowerCase().includes(value));
+  index = 0;
+  displaySongs();
+}
+
+/* INIT */
+displaySongs();
+loadSong(index);
+</script>
+
+</body>
+</html>
